@@ -1,0 +1,89 @@
+﻿global:
+  imagePullPolicy: IfNotPresent
+  eurekaUrl: http://eureka-server:8761/eureka/
+  kafkaBootstrapServers: kafka:9092
+  redisHost: redis
+  redisPort: "6379"
+  postgresHost: postgres
+  postgresPort: "5432"
+  secretName: order-platform-secrets
+
+services:
+  api-gateway:
+    enabled: true
+    image: event-driven-order-processing-system-api-gateway
+    tag: latest
+    port: 8080
+    replicas: 1
+    env:
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: "6379"
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      JWT_EXPIRATION: "86400000"
+
+  eureka-server:
+    enabled: true
+    image: event-driven-order-processing-system-eureka-server
+    tag: latest
+    port: 8761
+    replicas: 1
+    env: {}
+
+  order-service:
+    enabled: true
+    image: event-driven-order-processing-system-order-service
+    tag: latest
+    port: 8081
+    replicas: 1
+    env:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/orderdb
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: "6379"
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka-server:8761/eureka/
+
+  payment-service:
+    enabled: true
+    image: event-driven-order-processing-system-payment-service
+    tag: latest
+    port: 8082
+    replicas: 1
+    env:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/paymentdb
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka-server:8761/eureka/
+
+  inventory-service:
+    enabled: true
+    image: event-driven-order-processing-system-inventory-service
+    tag: latest
+    port: 8083
+    replicas: 1
+    env:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/inventorydb
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: "6379"
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka-server:8761/eureka/
+
+  notification-service:
+    enabled: true
+    image: event-driven-order-processing-system-notification-service
+    tag: latest
+    port: 8084
+    replicas: 1
+    env:
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      SPRING_MAIL_HOST: smtp.gmail.com
+      SPRING_MAIL_PORT: "587"
+
+postgres:
+    enabled: true
+    image: postgres:15-alpine
+    port: 5432
+    storage: 2Gi
+    username: postgres
