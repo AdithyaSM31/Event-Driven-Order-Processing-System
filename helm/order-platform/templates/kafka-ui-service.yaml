@@ -1,0 +1,15 @@
+{{- if .Values.kafkaUi.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka-ui
+spec:
+  type: ClusterIP
+  selector:
+    app: kafka-ui
+  ports:
+    - name: http
+      port: {{ .Values.kafkaUi.port }}
+      targetPort: http
+      protocol: TCP
+{{- end }}

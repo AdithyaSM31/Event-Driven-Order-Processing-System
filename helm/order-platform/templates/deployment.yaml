@@ -17,6 +17,8 @@ spec:
       labels:
         app: {{ $name }}
     spec:
+      imagePullSecrets:
+        - name: ghcr-secret
       containers:
         - name: {{ $name }}
           image: "{{ $service.image }}:{{ $service.tag }}"
@@ -74,10 +76,10 @@ spec:
             failureThreshold: 3
           resources:
             requests:
-              cpu: 100m
-              memory: 256Mi
+              cpu: 25m
+              memory: 128Mi
             limits:
-              cpu: 500m
-              memory: 768Mi
+              cpu: 150m
+              memory: 256Mi
 {{- end }}
 {{- end }}

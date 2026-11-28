@@ -1,0 +1,15 @@
+{{- if .Values.zookeeper.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: zookeeper
+spec:
+  type: ClusterIP
+  selector:
+    app: zookeeper
+  ports:
+    - name: client
+      port: {{ .Values.zookeeper.port }}
+      targetPort: client
+      protocol: TCP
+{{- end }}

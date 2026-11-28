@@ -82,8 +82,31 @@ services:
       SPRING_MAIL_PORT: "587"
 
 postgres:
-    enabled: true
-    image: postgres:15-alpine
-    port: 5432
-    storage: 2Gi
-    username: postgres
+  enabled: true
+  image: postgres:15-alpine
+  port: 5432
+  storage: 2Gi
+  username: postgres
+
+redis:
+  enabled: true
+  image: redis:7-alpine
+  port: 6379
+
+zookeeper:
+  enabled: true
+  image: confluentinc/cp-zookeeper:7.5.0
+  port: 2181
+  tickTime: 2000
+
+kafka:
+  enabled: true
+  image: confluentinc/cp-kafka:7.5.0
+  port: 9092
+  brokerId: 1
+  replicationFactor: 1
+
+kafkaUi:
+  enabled: false
+  image: provectuslabs/kafka-ui:latest
+  port: 8080
