@@ -54,13 +54,13 @@ jobs:
             docker push $IMAGE_NAME:$SHORT_SHA
             docker push $IMAGE_NAME:latest
 
-            # Обновляем индивидуальный тег для каждого сервиса в values.yaml
-            yq -i ".services.\"$SERVICE\".tag = \"$SHORT_SHA\"" helm/order-system/values.yaml
+            # Обновляем тег в новой структуре helm/order-platform/values.yaml
+            yq -i ".services.\"$SERVICE\".tag = \"$SHORT_SHA\"" helm/order-platform/values.yaml
           done
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@://github.com"
-          git add helm/order-system/values.yaml
+          git add helm/order-platform/values.yaml
 
           if ! git diff --staged --quiet; then
             git commit -m "ci(helm): update all service tags to $SHORT_SHA [skip ci]"
